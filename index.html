@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Carta de Enfermería · Javier para Liz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #e9f0e9;
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 16px;
+        }
+
+        .sobre-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 3 / 2.2;
+            background: #ffffff;
+            border-radius: 32px 32px 18px 18px;
+            box-shadow: 0 20px 35px rgba(0, 40, 20, 0.2), 0 8px 12px rgba(0, 20, 10, 0.1);
+            border: 2px solid #b3d9c9;
+            overflow: hidden;
+        }
+
+        .sobre {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: #fefefe;
+            overflow: hidden;
+            box-shadow: inset 0 -6px 0 #b3d9c9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+
+        .solapa {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 62%;
+            background: #e4f2ed;
+            clip-path: polygon(0 0, 50% 75%, 100% 0);
+            border-radius: 32px 32px 0 0;
+            box-shadow: 0 -6px 0 #b3d9c9 inset;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .sello {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 68px;
+            height: 68px;
+            background: radial-gradient(circle at 35% 30%, #f7f9f8, #c0d9d0);
+            border-radius: 50%;
+            box-shadow: 0 6px 0 #749b8a, 0 10px 18px rgba(0, 30, 20, 0.2);
+            border: 3px solid #2c5f4a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            cursor: pointer;
+            pointer-events: auto;
+            user-select: none;
+            background: #d5e8e0;
+            border-color: #2e6b54;
+            box-shadow: 0 4px 0 #1f4d3b, 0 8px 14px rgba(0, 20, 10, 0.3);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .sello::after {
+            content: "⚕️";
+            font-size: 34px;
+            line-height: 1;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+        }
+
+        .sobre-wrapper.abierto .sello {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.3);
+            pointer-events: none;
+        }
+
+        .sello:active {
+            transform: translate(-50%, -50%) scale(0.92);
+            box-shadow: 0 2px 0 #1f4d3b, 0 5px 10px rgba(0, 20, 10, 0.2);
+        }
+
+        .carta {
+            position: absolute;
+            top: 4px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            background: #fcfcfc;
+            border-radius: 24px;
+            padding: 24px 20px 18px;
+            box-shadow: 0 12px 28px rgba(20, 50, 40, 0.25);
+            border: 2px solid #b3d9c9;
+            border-top: 4px solid #77b39b;
+            background: linear-gradient(145deg, #f9fffd, #f0f7f3);
+            border-color: #7bb59e;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.92);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow-y: auto;
+        }
+
+        .sobre-wrapper.abierto .carta {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        .sobre-wrapper.abierto .solapa {
+            clip-path: polygon(0 0, 50% 15%, 100% 0);
+            height: 20%;
+            opacity: 0.6;
+        }
+
+        .carta-contenido {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            height: 100%;
+            justify-content: flex-start;
+        }
+
+        .carta-contenido p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #1a3a2e;
+            font-weight: 450;
+            letter-spacing: 0.2px;
+        }
+
+        .carta-contenido .saludo {
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: #145a40;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+
+        .carta-contenido .mensaje {
+            background: rgba(180, 215, 195, 0.15);
+            padding: 12px 14px 10px;
+            border-radius: 18px;
+            border-left: 4px solid #559c82;
+            margin: 4px 0 8px;
+            flex: 1;
+        }
+
+        .carta-contenido .mensaje p {
+            margin-bottom: 6px;
+        }
+
+        .carta-contenido .firma {
+            margin-top: auto;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #1e4d3b;
+            text-align: right;
+            padding-right: 6px;
+            border-top: 1px dashed #9ecbb8;
+            padding-top: 10px;
+        }
+
+        .carta-contenido .firma span {
+            background: #d9eee5;
+            padding: 2px 14px 2px 10px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .detalle-cruz {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.15;
+            color: #2f7a60;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .detalle-cruz.uno { top: 10px; left: 16px; transform: rotate(10deg); }
+        .detalle-cruz.dos { bottom: 10px; right: 16px; transform: rotate(-10deg); }
+
+        /* Botón de control de música */
+        .control-musica {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid #77b39b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+            color: #145a40;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .sobre-wrapper.abierto .control-musica {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .control-musica:hover {
+            transform: scale(1.1);
+            background: #ffffff;
+        }
+
+        .carta::-webkit-scrollbar {
+            width: 4px;
+        }
+        .carta::-webkit-scrollbar-track {
+            background: #e8f0ec;
+            border-radius: 10px;
+        }
+        .carta::-webkit-scrollbar-thumb {
+            background: #77b39b;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .sobre-wrapper {
+                max-width: 96vw;
+                aspect-ratio: 3 / 2.5;
+            }
+            .sello {
+                width: 58px;
+                height: 58px;
+                top: 36%;
+            }
+            .sello::after {
+                font-size: 28px;
+            }
+            .carta-contenido p {
+                font-size: 0.85rem;
+            }
+            .carta-contenido .saludo {
+                font-size: 1rem;
+            }
+            .carta {
+                padding: 16px 14px 14px;
+            }
+            .control-musica {
+                width: 34px;
+                height: 34px;
+                font-size: 15px;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .sello {
+                width: 48px;
+                height: 48px;
+                top: 32%;
+            }
+            .sello::after {
+                font-size: 22px;
+            }
+            .carta-contenido p {
+                font-size: 0.78rem;
+            }
+        }
+
+        .sello:focus-visible {
+            outline: 3px solid #1f7a5c;
+            outline-offset: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sobre-wrapper" id="sobreWrapper">
+    <div class="sobre">
+        <div class="solapa"></div>
+
+        <span class="detalle-cruz uno">✚</span>
+        <span class="detalle-cruz dos">✚</span>
+
+        <div class="sello" id="selloBtn" role="button" tabindex="0" aria-label="Tocar para abrir la carta"></div>
+
+        <!-- Control de música -->
+        <div class="control-musica" id="controlMusica" title="Controlar música">
+            <span id="iconoMusica">🔊</span>
+        </div>
+
+        <div class="carta" id="carta">
+            <div class="carta-contenido">
+                <div class="saludo">
+                    <span>🌤️</span> Buenos días, Liz. <span>☕</span><span>🩺</span>
+                </div>
+                <div class="mensaje">
+                    <p>Hoy quise saludarte de una forma diferente, porque alguien tan especial como tú merece algo más que un simple "Buenos días".</p>
+                    <p style="margin-top: 8px;">Espero que hoy sonrías mucho y que, entre tantas cosas que hagas, encuentres aunque sea un pequeño momento para pensar en mí. <span style="color: #b3415c;">❤️</span></p>
+                </div>
+                <div class="firma">
+                    <span>Con cariño, <br>Tu Javier <span style="color: #b3415c;">❤️</span></span>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 4px; margin-top: 6px; opacity: 0.4; font-size: 16px; color: #3a8a6e;">
+                    <span>🩺</span> <span>⚕️</span> <span>✚</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const wrapper = document.getElementById('sobreWrapper');
+        const sello = document.getElementById('selloBtn');
+        const controlMusica = document.getElementById('controlMusica');
+        const iconoMusica = document.getElementById('iconoMusica');
+        let isOpen = false;
+        let audio = null;
+        let isPlaying = false;
+
+        // === CREAR ELEMENTO DE AUDIO ===
+        // CAMBIA EL NOMBRE DEL ARCHIVO POR EL TUYO
+        // Ejemplo: 'cancion.mp3' o 'mi-musica.mp3'
+        const archivoMusica = 'cancion.mp3'; // <-- CAMBIA ESTO POR EL NOMBRE DE TU MP3
+        
+        function crearAudio() {
+            if (!audio) {
+                audio = new Audio(archivoMusica);
+                audio.loop = true; // Reproducción en bucle
+                audio.volume = 0.7;
+                
+                // Cuando termina, reiniciar
+                audio.addEventListener('ended', function() {
+                    if (isPlaying) {
+                        this.currentTime = 0;
+                        this.play();
+                    }
+                });
+            }
+            return audio;
+        }
+
+        function toggleMusica() {
+            const audioElement = crearAudio();
+            if (isPlaying) {
+                audioElement.pause();
+                isPlaying = false;
+                iconoMusica.textContent = '🔇';
+            } else {
+                audioElement.play().catch(function(error) {
+                    console.log('Error al reproducir:', error);
+                    // Autoplay bloqueado, se puede intentar de nuevo con interacción
+                });
+                isPlaying = true;
+                iconoMusica.textContent = '🔊';
+            }
+        }
+
+        function iniciarMusica() {
+            if (!isPlaying) {
+                const audioElement = crearAudio();
+                audioElement.play().then(() => {
+                    isPlaying = true;
+                    iconoMusica.textContent = '🔊';
+                }).catch(function(error) {
+                    // Si falla, mostrar el botón para que el usuario inicie manualmente
+                    console.log('Autoplay bloqueado. Toca el botón de música.');
+                });
+            }
+        }
+
+        function pausarMusica() {
+            if (audio && isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                iconoMusica.textContent = '🔇';
+            }
+        }
+
+        // === EVENTOS ===
+        function toggleCarta(e) {
+            e.stopPropagation();
+            isOpen = wrapper.classList.toggle('abierto');
+            
+            if (navigator.vibrate) {
+                navigator.vibrate(12);
+            }
+
+            // Iniciar música al abrir
+            if (isOpen) {
+                setTimeout(() => {
+                    iniciarMusica();
+                }, 300); // Pequeño delay para que se sincronice con la animación
+            } else {
+                // Si se cierra, pausar música (opcional)
+                // pausarMusica(); // Descomentar si quieres que se pause al cerrar
+            }
+        }
+
+        // Click en el sello
+        sello.addEventListener('click', toggleCarta);
+        sello.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        // Control de música
+        controlMusica.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleMusica();
+        });
+
+        // Cerrar al tocar fuera
+        wrapper.addEventListener('click', function(e) {
+            if (e.target === wrapper || e.target === document.querySelector('.sobre')) {
+                if (wrapper.classList.contains('abierto') && 
+                    e.target !== sello && 
+                    !sello.contains(e.target) && 
+                    e.target !== document.getElementById('carta') &&
+                    !document.getElementById('carta').contains(e.target) &&
+                    e.target !== controlMusica &&
+                    !controlMusica.contains(e.target)) {
+                    wrapper.classList.remove('abierto');
+                    // Pausar música al cerrar (opcional)
+                    // pausarMusica();
+                }
+            }
+        });
+
+        // Teclado
+        sello.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleCarta(e);
+            }
+        });
+
+        // Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && wrapper.classList.contains('abierto')) {
+                wrapper.classList.remove('abierto');
+                // pausarMusica();
+            }
+        });
+
+        // Evitar que clics dentro de la carta la cierren
+        const carta = document.getElementById('carta');
+        carta.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // Limpiar audio si la página se cierra
+        window.addEventListener('beforeunload', function() {
+            if (audio) {
+                audio.pause();
+                audio = null;
+            }
+        });
+
+    })();
+</script>
+
+</body>
+</html>
